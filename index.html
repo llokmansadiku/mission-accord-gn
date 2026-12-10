@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission Accord GN</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    color:#2c3e50;
+}
+
+.card{
+    background:white;
+    border-radius:10px;
+    padding:20px;
+    margin-top:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+input{
+    width:100%;
+    padding:12px;
+    font-size:18px;
+    margin-top:10px;
+    box-sizing:border-box;
+}
+
+button{
+    margin-top:15px;
+    padding:12px 20px;
+    font-size:16px;
+    background:#3498db;
+    border:none;
+    border-radius:5px;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#2980b9;
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.incorrect{
+    color:red;
+    font-weight:bold;
+}
+
+.score{
+    font-size:20px;
+    font-weight:bold;
+}
+
+.chatbox{
+    height:250px;
+    overflow-y:auto;
+    border:1px solid #ddd;
+    padding:10px;
+    margin-bottom:10px;
+    background:#fafafa;
+}
+
+.bot{
+    color:#2c3e50;
+    margin-bottom:8px;
+}
+
+.user{
+    color:#2980b9;
+    margin-bottom:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎯 Mission Accord du Groupe Nominal</h1>
+
+<div class="card">
+
+<h2>Score : <span id="score">0</span></h2>
+
+<p><strong>Corrige le groupe nominal :</strong></p>
+
+<p id="question"></p>
+
+<input type="text" id="answer" placeholder="Ta réponse">
+
+<button onclick="verifier()">Vérifier</button>
+
+<p id="resultat"></p>
+
+</div>
+
+<div class="card">
+<h2>🤖 Prof GN</h2>
+
+<div class="chatbox" id="chat"></div>
+
+<input type="text" id="questionBot"
+placeholder="Pose une question sur l'accord dans le GN">
+
+<button onclick="parlerBot()">Envoyer</button>
+
+</div>
+
+</div>
+
+<script>
+
+let score = 0;
+
+const exercices = [
+{
+question:"les petit chien noir",
+reponse:"les petits chiens noirs",
+explication:"Le nom 'chiens' est masculin pluriel. Tous les mots du GN s'accordent."
+},
+{
+question:"une grand maison blanche",
+reponse:"une grande maison blanche",
+explication:"Le nom 'maison' est féminin singulier."
+},
+{
+question:"des joli fleur rouge",
+reponse:"des jolies fleurs rouges",
+explication:"Le nom 'fleurs' est féminin pluriel."
+},
+{
+question:"ce vieux arbre majestueux",
+reponse:"ces vieux arbres majestueux",
+explication:"Le nom 'arbres' est masculin pluriel."
+},
+{
+question:"un petit fille courageux",
+reponse:"une petite fille courageuse",
+explication:"Le nom 'fille' est féminin singulier."
+}
+];
+
+let exerciceActuel = 0;
+
+function afficherExercice(){
+document.getElementById('question').innerText =
+exercices[exerciceActuel].question;
+}
+
+function verifier(){
+
+const eleve =
+document.getElementById('answer').value.trim().toLowerCase();
+
+const attendu =
+exercices[exerciceActuel].reponse.toLowerCase();
+
+if(eleve===attendu){
+
+score++;
+document.getElementById('score').innerText = score;
+
+document.getElementById('resultat').innerHTML =
+"<span class='correct'>✅ Bravo !</span><br>" +
+exercices[exerciceActuel].explication;
+
+}else{
+
+document.getElementById('resultat').innerHTML =
+"<span class='incorrect'>❌ Pas encore.</span><br>" +
+"Réponse attendue : " +
+exercices[exerciceActuel].reponse +
+"<br><br>" +
+exercices[exerciceActuel].explication;
+}
+
+document.getElementById('answer').value="";
+
+exerciceActuel++;
+
+if(exerciceActuel >= exercices.length){
+exerciceActuel = 0;
+}
+
+setTimeout(afficherExercice,2500);
+}
+
+function parlerBot(){
+
+const question =
+document.getElementById('questionBot').value;
+
+const chat =
+document.getElementById('chat');
+
+chat.innerHTML +=
+"<div class='user'><strong>Élève :</strong> "
++ question + "</div>";
+
+let reponse =
+"Je peux t'aider à trouver le nom noyau du groupe nominal.";
+
+let q = question.toLowerCase();
+
+if(q.includes("adjectif")){
+reponse =
+"Pour accorder un adjectif, cherche d'abord le nom qu'il accompagne. Ensuite regarde son genre et son nombre.";
+}
+
+else if(q.includes("nom")){
+reponse =
+"Le nom est le mot principal du groupe nominal. Cherche la personne, l'animal ou la chose dont on parle.";
+}
+
+else if(q.includes("pluriel")){
+reponse =
+"Si le nom est au pluriel, les déterminants et les adjectifs prennent généralement aussi la marque du pluriel.";
+}
+
+else if(q.includes("féminin")){
+reponse =
+"Repère le nom. S'il est féminin, les mots qui s'accordent avec lui doivent aussi être au féminin.";
+}
+
+chat.innerHTML +=
+"<div class='bot'><strong>Prof GN :</strong> "
++ reponse + "</div>";
+
+document.getElementById('questionBot').value="";
+chat.scrollTop = chat.scrollHeight;
+}
+
+afficherExercice();
+
+</script>
+
+</body>
+</html>
